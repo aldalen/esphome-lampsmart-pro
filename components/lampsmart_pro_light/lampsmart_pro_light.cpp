@@ -7,7 +7,7 @@
 #include <esp_gap_ble_api.h>
 #include <esp_gatts_api.h>
 #ifdef USE_ESP32_FRAMEWORK_ARDUINO
-#include <wifi.h>
+#include <esp_wifi.h>
 #endif
 
 namespace esphome
@@ -17,8 +17,9 @@ namespace esphome
 
     void LampSmartProLight::setup()
     {
-      register_service(&LampSmartProLight::on_pair, "pair_" + light_state_->get_object_id());
-      register_service(&LampSmartProLight::on_unpair, "unpair_" + light_state_->get_object_id());
+      std::string object_id = entity_object_id(light_state_);
+      register_service(&LampSmartProLight::on_pair, "pair_" + object_id);
+      register_service(&LampSmartProLight::on_unpair, "unpair_" + object_id);
     }
 
     light::LightTraits LampSmartProLight::get_traits()
@@ -37,7 +38,7 @@ namespace esphome
       esp_wifi_get_mac(WIFI_IF_STA, hash);
       int crc = CRC16((char *)&hash, 6, 0);
       #else
-      uint32_t hash = light_state_ ? light_state_->get_object_id_hash() : 0xcafebabe;
+      uint32_t hash = light_state_ ? entity_legacy_hash(light_state_) : 0xcafebabe;
       int crc = CRC16((char *)&hash, 4, 0);
       #endif
 
@@ -87,12 +88,13 @@ namespace esphome
 
     void LampSmartProLight::dump_config()
     {
-      ESP_LOGCONFIG(TAG, "LampSmartProLight '%s'", light_state_ ? light_state_->get_name().c_str() : "");
+      ESP_LOGCONFIG(TAG, "LampSmartProLight '%s'", light_state_ ? LOG_STR_ARG(light_state_->get_log_name()) : "");
       ESP_LOGCONFIG(TAG, "  Cold White Temperature: %f mireds", cold_white_temperature_);
       ESP_LOGCONFIG(TAG, "  Warm White Temperature: %f mireds", warm_white_temperature_);
       ESP_LOGCONFIG(TAG, "  Constant Brightness: %s", constant_brightness_ ? "true" : "false");
-      ESP_LOGCONFIG(TAG, "  Minimum Brightness: %d", min_brightness_);
-      ESP_LOGCONFIG(TAG, "  Transmission Duration: %d millis", tx_duration_);
+      ESP_LOGCONFIG(TAG, "  Minimum Brightness: %u", min_brightness_);
+      ESP_LOGCONFIG(TAG, "  Group ID: %u", group_id_);
+      ESP_LOGCONFIG(TAG, "  Transmission Duration: %" PRIu32 " millis", tx_duration_);
     }
 
     void LampSmartProLight::on_pair()

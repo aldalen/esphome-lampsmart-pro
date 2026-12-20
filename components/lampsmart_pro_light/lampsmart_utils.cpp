@@ -1,3 +1,4 @@
+#include "esphome/core/helpers.h"
 #include "esphome/core/log.h"
 #include "lampsmart_utils.h"
 
@@ -115,6 +116,19 @@ namespace esphome
         crc = CRC_TABLE[((crc >> 8) ^ bArr[offset + i]) & 255] ^ (crc << 8);
       }
       return crc;
+    }
+
+    std::string entity_object_id(const EntityBase *entity)
+    {
+      char buf[OBJECT_ID_MAX_LEN];
+      StringRef ref = entity->get_object_id_to(buf);
+      return std::string(ref.c_str(), ref.size());
+    }
+
+    uint32_t entity_legacy_hash(const EntityBase *entity)
+    {
+      std::string id = entity_object_id(entity);
+      return fnv1_hash_object_id(id.c_str(), id.size());
     }
 
     char *buildPacket(char command, char mControl0, char mControl1, char arg1, char arg2, uint8_t groupId)

@@ -1,8 +1,9 @@
 #pragma once
 
-#include "esphome.h"
+#include "esphome/core/component.h"
 #include "esphome/components/api/custom_api_device.h"
 #include "esphome/components/light/light_output.h"
+#include "esphome/components/light/light_state.h"
 
 #define CMD_PAIR (0x28)
 #define CMD_UNPAIR (0x45)
@@ -15,7 +16,7 @@ namespace esphome
   namespace lampsmartpro
   {
 
-    class LampSmartProLight : public light::LightOutput, public Component, public EntityBase, public api::CustomAPIDevice
+    class LampSmartProLight : public light::LightOutput, public Component, public api::CustomAPIDevice
     {
     public:
       void setup() override;

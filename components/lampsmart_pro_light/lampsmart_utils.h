@@ -1,4 +1,6 @@
 #pragma once
+#include <string>
+#include "esphome/core/entity_base.h"
 #include "esphome/core/log.h"
 
 #ifdef USE_ESP32
@@ -22,6 +24,13 @@ namespace esphome
     int CRC16(char *bArr, int len, int offset);
 
     char *buildPacket(char command, char mControl0, char mControl1, char arg1, char arg2, uint8_t groupId);
+
+    // Entity object_id as a std::string (replaces EntityBase::get_object_id(), removed in ESPHome 2026.x).
+    std::string entity_object_id(const EntityBase *entity);
+
+    // Same value the deprecated EntityBase::get_object_id_hash() returned for ASCII names, so the
+    // host ID derived from it (and therefore existing lamp pairings) does not change.
+    uint32_t entity_legacy_hash(const EntityBase *entity);
 
     static esp_ble_adv_params_t ADVERTISING_PARAMS = {
         .adv_int_min = 0x20,

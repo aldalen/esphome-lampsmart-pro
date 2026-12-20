@@ -7,7 +7,7 @@
 #include <esp_gap_ble_api.h>
 #include <esp_gatts_api.h>
 #ifdef USE_ESP32_FRAMEWORK_ARDUINO
-#include <wifi.h>
+#include <esp_wifi.h>
 #endif
 
 namespace esphome
@@ -17,8 +17,9 @@ namespace esphome
 
     void LampSmartProFan::setup()
     {
-      register_service(&LampSmartProFan::on_pair, "pair_" + this->get_object_id());
-      register_service(&LampSmartProFan::on_unpair, "unpair_" + this->get_object_id());
+      std::string object_id = entity_object_id(this);
+      register_service(&LampSmartProFan::on_pair, "pair_" + object_id);
+      register_service(&LampSmartProFan::on_unpair, "unpair_" + object_id);
     }
 
     fan::FanTraits LampSmartProFan::get_traits()
@@ -37,7 +38,7 @@ namespace esphome
       esp_wifi_get_mac(WIFI_IF_STA, hash);
       int crc = CRC16((char *)&hash, 6, 0);
       #else
-      uint32_t hash = this->get_object_id_hash();
+      uint32_t hash = entity_legacy_hash(this);
       int crc = CRC16((char *)&hash, 4, 0);
       #endif
 
@@ -83,11 +84,12 @@ namespace esphome
           // when fan on with speed or direction
           if (call.get_speed().has_value()) {
             this->speed = *call.get_speed();
-          } else {
-            this->speed = *call.get_speed();
+          } else if (this->speed == 0) {
+            // Turned on without a speed: resume last speed, or the lowest gear if none.
+            this->speed = 1;
           }
           send_packet(CMD_GEAR, this->speed, 0);
-          ESP_LOGD(TAG, "LampSmartProFan::on called!Speed %d", this->speed);
+          ESP_LOGD(TAG, "LampSmartProFan::on called!Speed %d", (int) this->speed);
         } else {
           send_packet(CMD_GEAR, 0, 0);
           ESP_LOGD(TAG, "LampSmartProFan::off called!");
@@ -100,7 +102,7 @@ namespace esphome
         if (call.get_speed().has_value()) {
           this->speed = *call.get_speed();
           send_packet(CMD_GEAR, this->speed, 0);
-          ESP_LOGD(TAG, "LampSmartProFan::gear called!Speed %d", this->speed);
+          ESP_LOGD(TAG, "LampSmartProFan::gear called!Speed %d", (int) this->speed);
         }
         if (call.get_direction().has_value()) {
           this->direction = *call.get_direction();
